@@ -3433,6 +3433,7 @@ $('haTest').onclick = async () => {
 // without one keeps the stored one. "Remove" sends an empty one.
 function renderMqtt() {
   const saved = !!cfg.mqtt.passwordSet && cfg.mqtt.password !== '';
+  if (cfg.mqtt.passwordSet && cfg.mqtt.password === '') markRemoving(cfg.mqtt);
   // what is on the page is what is sent: after Revert the field shows a typed password again, or nothing
   $('mqttPassword').value = typeof cfg.mqtt.password === 'string' ? cfg.mqtt.password : '';
   $('mqttPassword').placeholder = saved ? '••••••••' : '';
@@ -3618,6 +3619,7 @@ function renderKlipper() {
       oninput: (e) => { p.port = Number(e.target.value) || 7125; edited(); changed(); } });
     // the saved key is never sent back: left out, the agent keeps it; "" (Remove the saved key) removes it
     const saved = !!p.apiKeySet && p.apiKey !== '';
+    if (p.apiKeySet && p.apiKey === '') markRemoving(p);
     const key = h('input', { type: 'password', autocomplete: 'new-password', spellcheck: 'false', maxlength: 128, value: typeof p.apiKey === 'string' ? p.apiKey : '',
       placeholder: saved ? '••••••••' : t('s.klipper.key'), 'aria-label': t('s.klipper.key'), style: { flex: '1 1 140px', minWidth: '0' },
       oninput: (e) => { if (e.target.value) p.apiKey = e.target.value; else if (p.apiKeySet && p.removing) p.apiKey = ''; else delete p.apiKey; edited(); changed(); } });
@@ -3681,6 +3683,7 @@ function renderOctoPrint() {
       oninput: (e) => { p.port = Number(e.target.value) || 80; edited(); changed(); } });
     // the saved key is never sent back: left out, the agent keeps it; "" (Remove the saved key) removes it
     const saved = !!p.apiKeySet && p.apiKey !== '';
+    if (p.apiKeySet && p.apiKey === '') markRemoving(p);
     const key = h('input', { type: 'password', autocomplete: 'new-password', spellcheck: 'false', maxlength: 128, value: typeof p.apiKey === 'string' ? p.apiKey : '',
       placeholder: saved ? '••••••••' : t('s.octoprint.key'), 'aria-label': t('s.octoprint.key'), style: { flex: '1 1 140px', minWidth: '0' },
       oninput: (e) => { if (e.target.value) p.apiKey = e.target.value; else if (p.apiKeySet && p.removing) p.apiKey = ''; else delete p.apiKey; edited(); changed(); } });
