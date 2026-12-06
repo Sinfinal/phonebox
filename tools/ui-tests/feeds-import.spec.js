@@ -25,6 +25,7 @@ test('parseFeedsInput keeps comma URLs, pipe-titled CSV/TSV rows, case-insensiti
     csvQueryUrlQuotedName: parseFeedsInput('https://example.com/rss?format=xml,"MyFeed"'),
     csvQuotedTitle: parseFeedsInput('"Tech, Inc.",https://example.com/rss'),
     csvQuotedPipeUrl: parseFeedsInput('"Tech | https://example.net/notes",https://example.com/rss'),
+    pipeInchMark: parseFeedsInput('6" Display News | https://example.com/rss'),
     pipeStandard: parseFeedsInput('Tech | Ars Technica | https://feeds.arstechnica.com/arstechnica/index'),
     schemes: parseFeedsInput('HTTPS://example.com/upper.xml\nfeed://example.com/feed.xml'),
     opml: parseFeedsInput(
@@ -54,6 +55,7 @@ test('parseFeedsInput keeps comma URLs, pipe-titled CSV/TSV rows, case-insensiti
   expect(parsed.csvQueryUrlQuotedName).toEqual([{ name: 'MyFeed', url: 'https://example.com/rss?format=xml', category: '' }]);
   expect(parsed.csvQuotedTitle).toEqual([{ name: 'Tech, Inc.', url: 'https://example.com/rss', category: '' }]);
   expect(parsed.csvQuotedPipeUrl).toEqual([{ name: 'Tech | https://example.net/notes', url: 'https://example.com/rss', category: '' }]);
+  expect(parsed.pipeInchMark).toEqual([{ name: '6" Display News', url: 'https://example.com/rss', category: '' }]);
   expect(parsed.pipeStandard).toEqual([{ name: 'Ars Technica', url: 'https://feeds.arstechnica.com/arstechnica/index', category: 'Tech' }]);
   expect(parsed.schemes).toEqual([
     { name: '', url: 'HTTPS://example.com/upper.xml', category: '' },

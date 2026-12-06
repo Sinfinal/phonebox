@@ -4023,10 +4023,20 @@ function parseFeedsInput(text, defaultCategory = '') {
     } catch (_) {}
   }
   const hasUnquoted = (s, ch) => {
-    let q = false;
+    let q = false, atStart = true;
     for (let i = 0; i < s.length; i++) {
-      if (s[i] === '"') q = !q;
-      else if (!q && s[i] === ch) return true;
+      const c = s[i];
+      if (q) {
+        if (c === '"') { if (s[i + 1] === '"') i++; else q = false; }
+      } else if (atStart && c === '"') {
+        q = true; atStart = false;
+      } else if (c === ch) {
+        return true;
+      } else if (c === ',') {
+        atStart = true;
+      } else if (c !== ' ' && c !== '\t') {
+        atStart = false;
+      }
     }
     return false;
   };
