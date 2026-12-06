@@ -22,7 +22,9 @@ test('parseFeedsInput keeps comma URLs, pipe-titled CSV/TSV rows, case-insensiti
     csvCommaUrl: parseFeedsInput('News,Tech,https://example.com/feed?tags=a,b'),
     csvUrlName: parseFeedsInput('https://example.com/rss,MyFeed'),
     csvUrlSpacedName: parseFeedsInput('https://example.com/rss, My Feed'),
+    csvQueryUrlQuotedName: parseFeedsInput('https://example.com/rss?format=xml,"MyFeed"'),
     csvQuotedTitle: parseFeedsInput('"Tech, Inc.",https://example.com/rss'),
+    csvQuotedPipeUrl: parseFeedsInput('"Tech | https://example.net/notes",https://example.com/rss'),
     pipeStandard: parseFeedsInput('Tech | Ars Technica | https://feeds.arstechnica.com/arstechnica/index'),
     schemes: parseFeedsInput('HTTPS://example.com/upper.xml\nfeed://example.com/feed.xml'),
     opml: parseFeedsInput(
@@ -35,6 +37,9 @@ test('parseFeedsInput keeps comma URLs, pipe-titled CSV/TSV rows, case-insensiti
       + '</Outline></BODY></OPML>',
       'Fallback'
     ),
+    opmlAllInvalid: parseFeedsInput(
+      '<opml><body><outline xmlUrl="ftp://example.com/feed" title="News,Daily,https://example.com/rss"/></body></opml>'
+    ),
   }));
 
   expect(parsed.bareComma1).toEqual([{ name: '', url: 'https://example.com/feed?tags=tech,ai', category: '' }]);
@@ -46,7 +51,9 @@ test('parseFeedsInput keeps comma URLs, pipe-titled CSV/TSV rows, case-insensiti
   expect(parsed.csvCommaUrl).toEqual([{ name: 'Tech', url: 'https://example.com/feed?tags=a,b', category: 'News' }]);
   expect(parsed.csvUrlName).toEqual([{ name: 'MyFeed', url: 'https://example.com/rss', category: '' }]);
   expect(parsed.csvUrlSpacedName).toEqual([{ name: 'My Feed', url: 'https://example.com/rss', category: '' }]);
+  expect(parsed.csvQueryUrlQuotedName).toEqual([{ name: 'MyFeed', url: 'https://example.com/rss?format=xml', category: '' }]);
   expect(parsed.csvQuotedTitle).toEqual([{ name: 'Tech, Inc.', url: 'https://example.com/rss', category: '' }]);
+  expect(parsed.csvQuotedPipeUrl).toEqual([{ name: 'Tech | https://example.net/notes', url: 'https://example.com/rss', category: '' }]);
   expect(parsed.pipeStandard).toEqual([{ name: 'Ars Technica', url: 'https://feeds.arstechnica.com/arstechnica/index', category: 'Tech' }]);
   expect(parsed.schemes).toEqual([
     { name: '', url: 'HTTPS://example.com/upper.xml', category: '' },
@@ -56,6 +63,7 @@ test('parseFeedsInput keeps comma URLs, pipe-titled CSV/TSV rows, case-insensiti
     { name: 'Good Feed', url: 'HTTPS://example.com/good.xml', category: 'Tech' },
     { name: 'Feed Scheme', url: 'feed://example.com/atom.xml', category: 'Tech' },
   ]);
+  expect(parsed.opmlAllInvalid).toEqual([]);
 });
 
 test('importing bulk feeds through the modal preserves comma URLs and pipe titles', async ({ page }) => {

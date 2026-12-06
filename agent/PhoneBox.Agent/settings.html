@@ -3988,7 +3988,7 @@ async function renderNetAdapters() {
 // ---------------------------------------------------------------- news feeds
 function parseFeedsInput(text, defaultCategory = '') {
   const list = [];
-  const isFeedUrl = (s) => /^(?:https?|feed):\/\/\S+$/i.test(s);
+  const isFeedUrl = (s) => /^(?:https?|feed):\/\/[^\s"]+$/i.test(s);
   const attr = (el, names) => {
     for (const want of names) {
       for (const a of el.attributes) {
@@ -4003,7 +4003,9 @@ function parseFeedsInput(text, defaultCategory = '') {
   if (/<(?:opml|outline)\b/i.test(text)) {
     try {
       const doc = new DOMParser().parseFromString(text, 'text/xml');
+      const hasErr = !!doc.getElementsByTagName('parsererror').length;
       const outlines = Array.from(doc.getElementsByTagName('*')).filter((el) => el.localName.toLowerCase() === 'outline');
+      const isOpmlDoc = !hasErr && (doc.documentElement?.localName.toLowerCase() === 'opml' || outlines.length > 0);
       outlines.forEach((o) => {
         const url = attr(o, ['xmlurl']);
         if (!url || !isFeedUrl(url)) return;
@@ -4017,9 +4019,17 @@ function parseFeedsInput(text, defaultCategory = '') {
         }
         list.push({ name, url, category: cat || defaultCategory || '' });
       });
-      if (list.length > 0) return list;
+      if (list.length > 0 || isOpmlDoc) return list;
     } catch (_) {}
   }
+  const hasUnquoted = (s, ch) => {
+    let q = false;
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === '"') q = !q;
+      else if (!q && s[i] === ch) return true;
+    }
+    return false;
+  };
   const fromParts = (parts, joinRest = false) => {
     const clean = parts.map((p) => p.trim());
     if (clean.length >= 3) {
@@ -4049,7 +4059,7 @@ function parseFeedsInput(text, defaultCategory = '') {
     if (line.includes('\t')) {
       entry = fromParts(line.split('\t'));
     }
-    if (!entry && line.includes('|')) {
+    if (!entry && hasUnquoted(line, '|')) {
       entry = fromParts(line.split('|'));
     }
     if (!entry && line.includes(',')) {
